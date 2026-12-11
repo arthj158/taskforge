@@ -2,7 +2,7 @@ from celery import Celery
 
 from taskforge.config import settings
 
-celery = Celery("taskforge", broker=settings.celery_broker_url)
+celery = Celery("taskforge", broker=settings.broker_url)
 celery.conf.update(
     result_backend=settings.redis_url,
     result_expires=86400,

@@ -15,6 +15,12 @@ TaskForge is a small distributed job scheduler written in Python. It accepts job
 
 The TaskForge dashboard is available at <http://localhost:8000>. Open <http://localhost:8000/docs> for the interactive API. RabbitMQ's management page is at <http://localhost:15672> (`taskforge` / `taskforge`).
 
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for the API, Celery worker, scheduler, Render Postgres, Render Key Value, and a persistent RabbitMQ service. In Render, create a new Blueprint from this repository and review the service plans and monthly estimate before confirming. The Blueprint generates RabbitMQ credentials and shares them with the application services. The API dashboard and docs will be available at the `taskforge-api` service URL after deployment.
+
+The worker and scheduler run continuously, and RabbitMQ uses a persistent disk, so this setup uses paid Render compute and storage. See [Render's Blueprint reference](https://render.com/docs/blueprint-spec) and [RabbitMQ deployment guide](https://render.com/docs/deploy-rabbitmq) for current platform details.
+
 ## Try it
 
 Create an addition job:
