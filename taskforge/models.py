@@ -13,9 +13,9 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    Uuid,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from taskforge.database import Base
@@ -37,8 +37,8 @@ class JobStatus(StrEnum):
 job_dependencies = Table(
     "job_dependencies",
     Base.metadata,
-    Column("job_id", PG_UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True),
-    Column("depends_on_id", PG_UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="RESTRICT"), primary_key=True),
+    Column("job_id", Uuid(as_uuid=True), ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True),
+    Column("depends_on_id", Uuid(as_uuid=True), ForeignKey("jobs.id", ondelete="RESTRICT"), primary_key=True),
 )
 
 
@@ -49,7 +49,7 @@ class Job(Base):
         Index("ix_jobs_dispatch", "status", "priority", "scheduled_at"),
     )
 
-    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     task_type: Mapped[str] = mapped_column(String(80), nullable=False)
     payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     status: Mapped[JobStatus] = mapped_column(Enum(JobStatus, native_enum=False), nullable=False, default=JobStatus.QUEUED)

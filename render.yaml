@@ -9,9 +9,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: taskforge-db
-          property: connectionString
+        value: sqlite:////tmp/taskforge.db
       - key: CELERY_BROKER_URL
         fromService:
           name: taskforge-redis
@@ -36,9 +34,3 @@ services:
     maxmemoryPolicy: noeviction
     ipAllowList: []
 
-databases:
-  - name: taskforge-db
-    plan: free
-    region: singapore
-    databaseName: taskforge
-    user: taskforge

@@ -17,9 +17,9 @@ The TaskForge dashboard is available at <http://localhost:8000>. Open <http://lo
 
 ## Deploy to Render
 
-The repository includes a `render.yaml` Blueprint for Render's free tier. It runs the API, one Celery worker, and the scheduler in a single web service, with free Render Postgres and Key Value instances. Key Value (Redis) acts as both the Celery broker and result backend for this small demo deployment.
+The repository includes a `render.yaml` Blueprint for Render's free tier. It runs the API, one Celery worker, and the scheduler in a single web service, with free Render Key Value (Redis) as the Celery broker and result backend. For this free demo, job data uses SQLite on the service's temporary filesystem.
 
-Free services sleep while idle, so scheduled jobs will pause when the web service is asleep and resume after it wakes. Free Postgres instances expire after 30 days, and free Key Value does not persist data. Use the local Docker Compose setup or paid, separate services for an always-on deployment with persistent queues and database storage. See [Render's Blueprint reference](https://render.com/docs/blueprint-spec) for current free-tier details.
+Free services sleep while idle, so scheduled jobs will pause when the web service is asleep and resume after it wakes. SQLite data and free Key Value data are not durable and can be lost on restarts or deploys. Use the local Docker Compose setup or paid, separate services for an always-on deployment with persistent queues and database storage. See [Render's Blueprint reference](https://render.com/docs/blueprint-spec) for current free-tier details.
 
 ## Try it
 

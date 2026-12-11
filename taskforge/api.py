@@ -130,21 +130,24 @@ def analytics(session: Session = Depends(get_session)) -> dict:
     counts = session.execute(
         select(Job.status, func.count(Job.id)).group_by(Job.status)
     ).all()
-    durations = session.execute(
-        select(Job.task_type, func.avg(func.extract("epoch", Job.finished_at - Job.started_at)))
-        .where(Job.status == JobStatus.SUCCEEDED, Job.started_at.is_not(None))
-        .group_by(Job.task_type)
-    ).all()
-    average_runtime = session.scalar(
-        select(func.avg(func.extract("epoch", Job.finished_at - Job.started_at))).where(
-            Job.status == JobStatus.SUCCEEDED, Job.started_at.is_not(None)
+    completed = session.execute(
+        select(Job.task_type, Job.started_at, Job.finished_at).where(
+            Job.status == JobStatus.SUCCEEDED,
+            Job.started_at.is_not(None),
+            Job.finished_at.is_not(None),
         )
-    )
+    ).all()
+    durations: dict[str, list[float]] = {}
+    for task_type, started_at, finished_at in completed:
+        durations.setdefault(task_type, []).append((finished_at - started_at).total_seconds())
+    runtimes = [seconds for values in durations.values() for seconds in values]
+    average_runtime = sum(runtimes) / len(runtimes) if runtimes else None
     return {
         "jobs_by_status": {job_status.value: count for job_status, count in counts},
         "average_success_seconds": round(float(average_runtime), 3) if average_runtime is not None else None,
         "average_success_seconds_by_type": {
-            task_type: round(float(seconds), 3) for task_type, seconds in durations if seconds is not None
+            task_type: round(sum(seconds) / len(seconds), 3)
+            for task_type, seconds in durations.items()
         },
     }
 
