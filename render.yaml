@@ -9,7 +9,11 @@ services:
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
-        value: sqlite:////tmp/taskforge.db
+        fromDatabase:
+          name: linkly-db
+          property: connectionString
+      - key: DATABASE_SCHEMA
+        value: taskforge
       - key: CELERY_BROKER_URL
         fromService:
           name: taskforge-redis

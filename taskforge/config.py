@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://taskforge:taskforge@localhost:5432/taskforge"
+    database_schema: str | None = None
     celery_broker_url: str = "amqp://taskforge:taskforge@localhost:5672/taskforge"
     celery_broker_host: str | None = None
     celery_broker_user: str = "taskforge"
