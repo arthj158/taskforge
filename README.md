@@ -17,9 +17,9 @@ The TaskForge dashboard is available at <http://localhost:8000>. Open <http://lo
 
 ## Deploy to Render
 
-The repository includes a `render.yaml` Blueprint for the API, Celery worker, scheduler, Render Postgres, Render Key Value, and a persistent RabbitMQ service. In Render, create a new Blueprint from this repository and review the service plans and monthly estimate before confirming. The Blueprint generates RabbitMQ credentials and shares them with the application services. The API dashboard and docs will be available at the `taskforge-api` service URL after deployment.
+The repository includes a `render.yaml` Blueprint for Render's free tier. It runs the API, one Celery worker, and the scheduler in a single web service, with free Render Postgres and Key Value instances. Key Value (Redis) acts as both the Celery broker and result backend for this small demo deployment.
 
-The worker and scheduler run continuously, and RabbitMQ uses a persistent disk, so this setup uses paid Render compute and storage. See [Render's Blueprint reference](https://render.com/docs/blueprint-spec) and [RabbitMQ deployment guide](https://render.com/docs/deploy-rabbitmq) for current platform details.
+Free services sleep while idle, so scheduled jobs will pause when the web service is asleep and resume after it wakes. Free Postgres instances expire after 30 days, and free Key Value does not persist data. Use the local Docker Compose setup or paid, separate services for an always-on deployment with persistent queues and database storage. See [Render's Blueprint reference](https://render.com/docs/blueprint-spec) for current free-tier details.
 
 ## Try it
 

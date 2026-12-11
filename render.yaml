@@ -1,123 +1,44 @@
 services:
   - type: web
-    name: taskforge-api
+    name: taskforge
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     dockerfilePath: ./Dockerfile
+    dockerCommand: python -m taskforge.free_runtime
     healthCheckPath: /health
     envVars:
-      - fromGroup: taskforge-shared
       - key: DATABASE_URL
         fromDatabase:
           name: taskforge-db
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: taskforge-redis
+          type: keyvalue
           property: connectionString
       - key: REDIS_URL
         fromService:
           name: taskforge-redis
           type: keyvalue
           property: connectionString
-      - key: CELERY_BROKER_PASSWORD
-        fromService:
-          name: taskforge-rabbitmq
-          type: pserv
-          envVarKey: RABBITMQ_DEFAULT_PASS
-
-  - type: worker
-    name: taskforge-worker
-    runtime: docker
-    plan: 0.5c-512mb
-    region: singapore
-    dockerfilePath: ./Dockerfile
-    dockerCommand: celery -A taskforge.celery_app:celery worker --loglevel=INFO --concurrency=4 --queues=jobs
-    envVars:
-      - fromGroup: taskforge-shared
-      - key: DATABASE_URL
-        fromDatabase:
-          name: taskforge-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          name: taskforge-redis
-          type: keyvalue
-          property: connectionString
-      - key: CELERY_BROKER_PASSWORD
-        fromService:
-          name: taskforge-rabbitmq
-          type: pserv
-          envVarKey: RABBITMQ_DEFAULT_PASS
-
-  - type: worker
-    name: taskforge-scheduler
-    runtime: docker
-    plan: 0.5c-512mb
-    region: singapore
-    dockerfilePath: ./Dockerfile
-    dockerCommand: python -m taskforge.scheduler
-    envVars:
-      - fromGroup: taskforge-shared
-      - key: DATABASE_URL
-        fromDatabase:
-          name: taskforge-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          name: taskforge-redis
-          type: keyvalue
-          property: connectionString
-      - key: CELERY_BROKER_PASSWORD
-        fromService:
-          name: taskforge-rabbitmq
-          type: pserv
-          envVarKey: RABBITMQ_DEFAULT_PASS
-
-  - type: pserv
-    name: taskforge-rabbitmq
-    runtime: docker
-    plan: 0.5c-512mb
-    region: singapore
-    dockerfilePath: ./Dockerfile.rabbitmq
-    disk:
-      name: rabbitmq-data
-      mountPath: /var/lib/rabbitmq
-      sizeGB: 10
-    envVars:
-      - fromGroup: taskforge-shared
-      - key: RABBITMQ_DEFAULT_PASS
-        generateValue: true
-      - key: RABBITMQ_ERLANG_COOKIE
-        generateValue: true
-      - key: RABBITMQ_DEFAULT_VHOST
-        value: taskforge
-
-  - type: keyvalue
-    name: taskforge-redis
-    plan: 256mb
-    region: singapore
-    maxmemoryPolicy: noeviction
-    ipAllowList: []
-
-databases:
-  - name: taskforge-db
-    plan: 0.1c-256mb
-    region: singapore
-    databaseName: taskforge
-    user: taskforge
-
-envVarGroups:
-  - name: taskforge-shared
-    envVars:
-      - key: CELERY_BROKER_HOST
-        value: taskforge-rabbitmq
-      - key: CELERY_BROKER_USER
-        value: taskforge
-      - key: CELERY_BROKER_VHOST
-        value: taskforge
-      - key: RABBITMQ_DEFAULT_USER
-        value: taskforge
       - key: SCHEDULER_POLL_SECONDS
         value: "2"
       - key: WORKER_LEASE_SECONDS
         value: "3600"
       - key: DISPATCH_LEASE_SECONDS
         value: "60"
+
+  - type: keyvalue
+    name: taskforge-redis
+    plan: free
+    region: singapore
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: taskforge-db
+    plan: free
+    region: singapore
+    databaseName: taskforge
+    user: taskforge
