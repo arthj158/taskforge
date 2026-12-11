@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TaskForge</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/">TaskForge</a>
+        <div class="nav-label">Workspace</div>
+        <nav aria-label="Main navigation">
+          <a class="nav-link active" href="#overview">Overview</a>
+          <a class="nav-link" href="#jobs">Jobs <span id="nav-job-count">0</span></a>
+          <a class="nav-link" href="#workers">Workers</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">API documentation</a>
+          <div class="workspace-note"><strong>TaskForge</strong><span>Local workspace</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span>/</span><strong>Overview</strong></div>
+          <button class="quiet-button" id="refresh-button">Refresh</button>
+        </header>
+
+        <div class="page-wrap">
+          <section class="page-heading">
+            <div>
+              <div class="eyebrow">TASK QUEUE</div>
+              <h1>Overview</h1>
+              <p>Schedule work and review what your workers have handled.</p>
+            </div>
+            <button class="primary-button" id="new-job-button">Create job</button>
+          </section>
+
+          <section class="metric-grid" aria-label="Job counts">
+            <article class="metric-card"><span>Queued</span><strong id="metric-queued">—</strong></article>
+            <article class="metric-card"><span>Running</span><strong id="metric-running">—</strong></article>
+            <article class="metric-card"><span>Succeeded</span><strong id="metric-completed">—</strong></article>
+            <article class="metric-card"><span>Failed</span><strong id="metric-failed">—</strong></article>
+          </section>
+
+          <section class="panel jobs-panel" id="jobs">
+            <div class="panel-heading">
+              <div><div class="section-label">QUEUE</div><h2>Recent jobs</h2></div>
+              <div class="table-tools">
+                <input class="search-field" id="job-search" type="search" placeholder="Search jobs" aria-label="Search jobs" />
+                <select id="status-filter" aria-label="Filter by status">
+                  <option value="">All statuses</option>
+                  <option value="queued">Queued</option>
+                  <option value="dispatched">Dispatched</option>
+                  <option value="running">Running</option>
+                  <option value="succeeded">Succeeded</option>
+                  <option value="failed">Failed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>JOB</th><th>STATUS</th><th>PRIORITY</th><th>ATTEMPTS</th><th>CREATED</th><th></th></tr></thead>
+                <tbody id="jobs-body"><tr><td colspan="6" class="loading-cell">Loading jobs…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="jobs-caption">Loading queue</span><button class="quiet-button" id="show-all-button">Reload jobs</button></div>
+          </section>
+
+          <section class="lower-grid">
+            <section class="panel workers-panel" id="workers">
+              <div class="panel-heading"><div><div class="section-label">COMPUTE</div><h2>Workers</h2></div><a class="quiet-link" href="/docs" target="_blank" rel="noreferrer">Worker API</a></div>
+              <div class="table-scroll">
+                <table class="worker-table">
+                  <thead><tr><th>WORKER</th><th>LAST HEARTBEAT</th></tr></thead>
+                  <tbody id="worker-list"><tr><td colspan="2" class="loading-cell">Waiting for workers…</td></tr></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel todo-panel">
+              <div class="section-label">NEXT</div>
+              <h2>TODO</h2>
+              <p>Execution history charts will go here.</p>
+            </section>
+          </section>
+
+          <footer class="page-footer"><span>TaskForge · Job orchestration</span><span id="last-updated">Updating automatically</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="modal" id="job-modal">
+      <form id="job-form" class="modal-card">
+        <div class="modal-heading"><div><div class="section-label">TASK QUEUE</div><h2>Create a job</h2><p>Choose a task and set when it should run.</p></div><button type="button" class="close-button" data-close="job-modal" aria-label="Close">Close</button></div>
+        <label class="field-label" for="task-type">Task type</label>
+        <select class="field-control" id="task-type" name="task_type">
+          <option value="echo">Echo message</option><option value="add">Add numbers</option><option value="sleep">Wait</option>
+        </select>
+        <div id="payload-fields"></div>
+        <div class="form-split">
+          <label><span class="field-label">Priority</span><select class="field-control" name="priority"><option value="5">Normal</option><option value="1">Urgent</option><option value="3">High</option><option value="7">Low</option><option value="10">Background</option></select></label>
+          <label><span class="field-label">Max attempts</span><select class="field-control" name="max_attempts"><option>3</option><option>1</option><option>2</option><option>5</option><option>10</option></select></label>
+        </div>
+        <label class="field-label" for="scheduled-at">Run at <span class="optional">Optional; defaults to now</span></label>
+        <input class="field-control" id="scheduled-at" name="scheduled_at" type="datetime-local" />
+        <label class="field-label" for="dependencies">Prerequisite job IDs <span class="optional">Optional; comma separated</span></label>
+        <input class="field-control" id="dependencies" name="dependencies" placeholder="Paste job IDs to wait for" />
+        <label class="field-label" for="idempotency-key">Idempotency key <span class="optional">Optional</span></label>
+        <input class="field-control" id="idempotency-key" name="idempotency_key" maxlength="200" placeholder="Avoid creating the same job twice" />
+        <div class="form-error" id="form-error" role="alert"></div>
+        <div class="modal-actions"><button type="button" class="secondary-button" data-close="job-modal">Cancel</button><button class="primary-button" type="submit" id="submit-job">Create job</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="details-modal">
+      <div class="modal-card details-card"><div class="modal-heading"><div><div class="section-label">JOB DETAILS</div><h2 id="detail-title">Job</h2></div><button type="button" class="close-button" data-close="details-modal" aria-label="Close">Close</button></div><div id="job-details"></div></div>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

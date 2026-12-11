@@ -1,0 +1,17 @@
+% ===== Replace the whole "URL Shortener with Analytics - Linkly" block with this =====
+% Keep the same macros your Linkly block uses (heading line, italic "Technology Used" line,
+% \item bullets); only the text below changes.
+
+\textbf{Distributed Background Job Scheduler - \href{https://github.com/arthj158/taskforge}{\underline{TaskForge}}} \hfill Dec'26 \\
+\textit{Technology Used: Python, FastAPI, Celery, RabbitMQ, Redis, PostgreSQL, SQLAlchemy, Docker Compose}
+\begin{itemize}
+  \item Built a distributed job scheduler with a FastAPI REST API, PostgreSQL as the source of truth for job state, and Celery workers fed through RabbitMQ, supporting priorities, scheduled runs, retries, and job dependencies.
+  \item Made dispatch fault-tolerant with PostgreSQL row locks (\texttt{SKIP LOCKED}) so multiple schedulers claim jobs safely, worker leases that recover jobs from crashed processes, exponential-backoff retries, and idempotency keys.
+  \item Benchmarked 100 mixed asynchronous jobs at 18.1 jobs/second with 100\% result validation, verifying 4 concurrent workers, dependency ordering, and idempotent submissions; added a live dashboard with worker heartbeats.
+\end{itemize}
+
+% ===== Technical Skills: suggested line changes =====
+% Languages:          unchanged
+% Full-Stack & APIs:  HTML | CSS | JavaScript, REST APIs, FastAPI, Spring Boot, JWT, async processing, caching
+% Databases:          PostgreSQL, SQLAlchemy, Redis, DBMS fundamentals
+% Cloud & DevOps:     Docker, Docker Compose, RabbitMQ, Celery, cloud deployment (Render), Git, GitHub, Maven, JUnit
